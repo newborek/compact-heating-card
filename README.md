@@ -7,7 +7,7 @@ Kompaktowa karta termostatu dla Home Assistant (Lovelace).
 ## Możliwości
 
 - bieżąca i zadana temperatura oraz zmiana nastawy strzałkami (usługa `climate.set_temperature`);
-- niebieskie/neutralne/czerwone akcenty zależne od różnicy: **zadana − aktualna**;
+- niebieskie/neutralne/czerwone akcenty zależne od różnicy: **aktualna − referencyjna** (domyślnie aktualna nastawa; opcjonalnie stała temperatura HOME);
 - wskaźnik rzeczywistego grzania z encji `heating_entity` albo atrybutu `hvac_action`;
 - Boost uruchamiany przez istniejącą encję (np. `input_button`), bez zmiany logiki Node-RED;
 - opcjonalne odliczanie z encji `timer`;
@@ -35,6 +35,7 @@ boost_entity: input_button.boost_salon
 timer_entity: timer.boost_salon
 heating_entity: switch.relay16
 step: 0.5
+reference_temperature: 20
 show_trend: true
 trend_minutes: 15
 trend_threshold: 0.1
@@ -58,10 +59,18 @@ grid_options:
 | `boost_service` | nie | Nadpisanie nazwy usługi Boost |
 | `boost_service_data` | nie | Dodatkowe dane usługi Boost |
 | `timer_entity` | nie | Timer do wyświetlania czasu |
+| `reference_temperature` | nie | Stała temperatura odniesienia dla koloru (np. nastawa HOME); nie zmienia nastawy termostatu |
+| `reference_temperature_entity` | nie | Encja z liczbową temperaturą odniesienia, np. `input_number.home_salon`; ma pierwszeństwo przed wartością stałą |
 | `step` | nie | Skok nastawy, domyślnie 0.5 °C |
 | `show_trend` | nie | Wskaźnik trendu, domyślnie włączony |
 | `trend_minutes` | nie | Okno trendu, domyślnie 15 min |
 | `trend_threshold` | nie | Próg zmiany, domyślnie 0.1 °C |
+
+## Kolory niezależne od trybu ogrzewania
+
+Ustaw `reference_temperature` osobno dla każdego pomieszczenia, np. 20 dla salonu i 19 dla sypialni. Zmiana presetu HOME/ECO/SLEEP lub nastawy termostatu nie zmieni wtedy koloru, jeśli temperatura aktualna się nie zmieniła. Temperatura poniżej odniesienia jest niebieska, blisko odniesienia neutralna, a powyżej przechodzi od żółtej do czerwonej. Progi i wygaszenie karty w stanie OFF pozostają bez zmian.
+
+Opcjonalnie `reference_temperature_entity` może wskazywać helper lub czujnik liczbowy. Jeżeli jest niedostępny, karta użyje skonfigurowanej wartości stałej, a bez niej koloru neutralnego. Gdy nie skonfigurowano żadnej opcji, zachowane jest dotychczasowe odniesienie do bieżącej nastawy termostatu.
 
 ## Trend
 
